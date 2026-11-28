@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { tx } from '../lib/i18n';
 
 export function Meter({ v, max, goal }: { v: number; max: number; goal?: boolean }) {
   const p = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;
@@ -23,7 +24,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, scroll }
   );
 }
 
-const STAR_NAMES = ['Chưa học', 'Đang học', 'Ổn', 'Vững'];
+const STAR_NAMES = [tx('Chưa học', 'Not started'), tx('Đang học', 'Learning'), tx('Ổn', 'OK'), tx('Vững', 'Solid')];
 /** Three-star mastery. Clicking the highest lit star again lowers it by one. */
 export function Stars({ v, onChange, label }: { v: number; onChange: (n: number) => void; label: string }) {
   return (

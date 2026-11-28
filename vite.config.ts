@@ -12,11 +12,13 @@ const stripPwa = (): Plugin => ({
 
 export default defineConfig(({ mode }) => {
   const artifact = mode === 'artifact';
+  // webtest: the GitHub Pages code in one file, for the jsdom tests only (never deployed)
+  const single = artifact || mode === 'webtest';
   return {
     base: './',
-    publicDir: artifact ? false : 'public',
-    plugins: artifact ? [react(), viteSingleFile(), stripPwa()] : [react()],
-    build: { outDir: artifact ? 'dist-artifact' : 'docs', emptyOutDir: true },
+    publicDir: single ? false : 'public',
+    plugins: single ? [react(), viteSingleFile(), stripPwa()] : [react()],
+    build: { outDir: artifact ? 'dist-artifact' : single ? 'dist-webtest' : 'docs', emptyOutDir: true },
     define: { __ARTIFACT__: JSON.stringify(artifact) },
   };
 });

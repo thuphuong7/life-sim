@@ -3,6 +3,8 @@
  * at most a few per day, then come back on an Anki-style schedule (src/lib/srs.ts).
  * Each phrase: the chunk as it is said, its meaning, when to use it, one example with its translation.
  */
+import { PLUS } from './phrasesPlus';
+
 export type PLevel = 'A2' | 'B1' | 'B2';
 export interface Phrase {
   id: string;
@@ -19,6 +21,12 @@ export interface Phrase {
   tag: string;
   /** parts of the example to show in bold, separated by | */
   hl: string;
+  /** meaning in English (English interface) */
+  en: string;
+  /** every example, the first one being ex above: French, Vietnamese, English, bold parts */
+  exs: { fr: string; vi: string; en: string; hl: string }[];
+  /** a short conversation using the phrase, speakers taking turns A, B, A… */
+  dlg: { fr: string; vi: string; en: string }[];
 }
 
 type Row = [fr: string, vi: string, ctx: string, ex: string, exVi: string, lv: PLevel, tag: string, hl: string];
@@ -189,10 +197,15 @@ const ROWS: Row[] = [
 /** French puts a narrow no-break space before ? ! : ; — written here with plain spaces and fixed once. */
 const nb = (t: string) => t.replace(/ ([?!:;])/g, ' $1');
 
-export const PHRASES: Phrase[] = ROWS.map(([fr, vi, ctx, ex, exVi, lv, tag, hl], i) => ({
-  id: `p${String(i + 1).padStart(3, '0')}`,
-  fr: nb(fr), vi, ctx, ex: nb(ex), exVi, lv, tag, hl: nb(hl),
-}));
+export const PHRASES: Phrase[] = ROWS.map(([fr, vi, ctx, ex, exVi, lv, tag, hl], i) => {
+  const id = `p${String(i + 1).padStart(3, '0')}`;
+  const [en, exEn, more, lines] = PLUS[id] ?? ['', '', [], []];
+  return {
+    id, fr: nb(fr), vi, ctx, ex: nb(ex), exVi, lv, tag, hl: nb(hl), en,
+    exs: [{ fr: nb(ex), vi: exVi, en: exEn, hl: nb(hl) }, ...more.map(([f, v, e, h]) => ({ fr: nb(f), vi: v, en: e, hl: nb(h) }))],
+    dlg: lines.map(([f, v, e]) => ({ fr: nb(f), vi: v, en: e })),
+  };
+});
 
 /** Splits the example into plain and bold parts, following hl. */
 export function marks(ex: string, hl: string): { t: string; b: boolean }[] {

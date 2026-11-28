@@ -3,6 +3,7 @@ import type { Save } from '../types';
 import { STATIONS } from '../data/plan';
 import { cecDate, frDate } from '../lib/calc';
 import { fmtDMY, fmtMY } from '../lib/dates';
+import { tx } from '../lib/i18n';
 
 /** The route board: horizontal from 640px, vertical below. The token sits on the last station reached in order. */
 export function Board({ s }: { s: Save }) {
@@ -33,7 +34,7 @@ export function Board({ s }: { s: Save }) {
 
   return (
     <div className="fig" ref={fig} style={{ height: H }}>
-      <svg role="img" aria-label={`Bản đồ nhiệm vụ chính: ${st.map((x) => `${x.t.replace('|', ' ')} ${x.date}`).join(', ')}`} viewBox={`0 0 ${w || 1} ${H}`}>
+      <svg role="img" aria-label={`${tx('Bản đồ nhiệm vụ chính', 'Main quest map')}: ${st.map((x) => `${x.t.replace('|', ' ')} ${x.date}`).join(', ')}`} viewBox={`0 0 ${w || 1} ${H}`}>
         {w > 0 && (
           <>
             {far > 0 && (horiz

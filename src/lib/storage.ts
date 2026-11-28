@@ -2,18 +2,22 @@ import type { Entry, PCard, Save, Skill } from '../types';
 import { DEFAULT_SET, QUESTS, WEEK } from '../data/plan';
 import { CHALLENGES } from '../data/french';
 import { today } from './dates';
+import { tx } from './i18n';
+import { cleanStubs } from './pay';
 
 const KEY = 'phuong-lifesim-v1'; // same key as v1, so old local progress is picked up and migrated
 const DOC = 'game/state';
+/** Changes with every release that changes the save; see APP_VER in backup.ts. */
+const RAW_VER = '2026-11-28';
 
 export type SyncStatus = 'local' | 'connecting' | 'synced' | 'saving' | 'offline' | 'error';
 export const SYNC_TXT: Record<SyncStatus, string> = {
-  local: 'chỉ trên trình duyệt này. Dùng Sao lưu để chuyển sang máy khác.',
-  connecting: 'đang kết nối tài khoản claude.ai…',
-  synced: 'đã đồng bộ với tài khoản claude.ai, mở trên máy nào cũng thấy.',
-  saving: 'đang lưu…',
-  offline: 'đang offline; sẽ đồng bộ khi có mạng.',
-  error: 'chưa đồng bộ được, tiến độ vẫn lưu trên trình duyệt này.',
+  local: tx('chỉ trên trình duyệt này. Dùng Sao lưu để chuyển sang máy khác.', 'only in this browser. Use Backup to move it to another device.'),
+  connecting: tx('đang kết nối tài khoản claude.ai…', 'connecting to the claude.ai account…'),
+  synced: tx('đã đồng bộ với tài khoản claude.ai, mở trên máy nào cũng thấy.', 'synced with the claude.ai account, visible on any device.'),
+  saving: tx('đang lưu…', 'saving…'),
+  offline: tx('đang offline; sẽ đồng bộ khi có mạng.', 'offline; it will sync when back online.'),
+  error: tx('chưa đồng bộ được, tiến độ vẫn lưu trên trình duyệt này.', 'could not sync; progress is still saved in this browser.'),
 };
 
 export const blank = (): Save => ({
@@ -24,6 +28,9 @@ export const blank = (): Save => ({
   set: { ...DEFAULT_SET },
   ci: {},
   pc: { cards: {}, days: {} },
+  pay: [],
+  payAt: '',
+  stmts: [],
   hist: [],
   updated: '',
 });
@@ -86,7 +93,8 @@ export function migrate(raw: unknown): Save {
       days: obj(fr.days), blk: obj(fr.blk), imm: obj(fr.imm), base: typeof fr.base === 'string' ? fr.base : '',
     },
     set: {
-      teerPlan: num(set.teerPlan, b.set.teerPlan), frPlan: num(set.frPlan, b.set.frPlan), frNeed: num(set.frNeed, b.set.frNeed),
+      // 28 was the old default (with a Friday half shift); the schedule is now 24 h/week.
+      teerPlan: num(set.teerPlan, b.set.teerPlan) === 28 ? b.set.teerPlan : num(set.teerPlan, b.set.teerPlan), frPlan: num(set.frPlan, b.set.frPlan), frNeed: num(set.frNeed, b.set.frNeed),
       saved: num(set.saved, 0), monthly: num(set.monthly, 0), rate: num(set.rate, 0),
       newPerDay: Math.min(50, Math.max(1, Math.round(num(set.newPerDay, b.set.newPerDay)))),
     },
@@ -95,6 +103,9 @@ export function migrate(raw: unknown): Save {
       cards: Object.fromEntries(Object.entries(obj(obj(r.pc).cards)).filter(([, c]) => validCard(c)).map(([k, c]) => [k, { ...(c as PCard), first: String((c as PCard).first ?? '') }])),
       days: Object.fromEntries(Object.entries(obj(obj(r.pc).days)).filter(([k, v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object').map(([k, v]) => [k, { n: Number((v as { n: unknown }).n) || 0, r: Number((v as { r: unknown }).r) || 0 }])),
     },
+    pay: cleanStubs(r.pay),
+    payAt: typeof r.payAt === 'string' ? r.payAt : '',
+    stmts: arr(r.stmts).filter((x) => x && typeof x.id === 'string' && Array.isArray(x.tx)),
     hist: [],
     updated: typeof r.updated === 'string' ? r.updated : '',
   };
@@ -105,6 +116,11 @@ export function migrate(raw: unknown): Save {
 export function loadLocal(): Save | null {
   try {
     const t = localStorage.getItem(KEY);
+    // The raw save as the previous version left it, kept once before this version first reads it.
+    if (t && localStorage.getItem('phuong-lifesim-raw-ver') !== RAW_VER) {
+      localStorage.setItem('phuong-lifesim-raw-prev', t);
+      localStorage.setItem('phuong-lifesim-raw-ver', RAW_VER);
+    }
     return t ? migrate(JSON.parse(t)) : null;
   } catch {
     return null;
@@ -123,7 +139,7 @@ interface DocRef {
   onSnapshot(next: (snap: { exists: boolean; data(): unknown; metadata?: { fromCache?: boolean } }) => void, err: (e: unknown) => void): unknown;
 }
 declare global {
-  interface Window { claude?: { use(name: 'db'): Promise<{ doc(path: string): DocRef }> } }
+  interface Window { claude?: { use(name: string): Promise<any> } } // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 export interface Remote { push(s: Save): void }
@@ -157,8 +173,9 @@ export function connectRemote(onData: (s: Save) => void, onStatus: (st: SyncStat
     const guard = window.setTimeout(() => onStatus('error'), 10000);
     c.use('db').then(
       (db) => {
-        ref = db.doc(DOC);
-        ref.onSnapshot(
+        const r0: DocRef = db.doc(DOC);
+        ref = r0;
+        r0.onSnapshot(
           (snap) => {
             window.clearTimeout(guard);
             if (snap.exists) onData(migrate(snap.data()));
@@ -179,4 +196,21 @@ export function connectRemote(onData: (s: Save) => void, onStatus: (st: SyncStat
       timer = window.setTimeout(flush, 700);
     },
   };
+}
+
+/**
+ * In the artifact: Claude writes the pay stubs to the `game/pay` document (all of them, with the time it wrote them).
+ * The app takes them whenever that copy is newer than its own.
+ */
+export function watchPayDoc(onDoc: (raw: unknown) => void) {
+  if (!__ARTIFACT__) return;
+  let tries = 0;
+  const start = () => {
+    const c = window.claude;
+    if (!c?.use) { if (tries++ < 25) window.setTimeout(start, 150); return; }
+    c.use('db').then((db: { doc(p: string): DocRef } | null) => {
+      db?.doc('game/pay').onSnapshot((snap) => { if (snap.exists) onDoc(snap.data()); }, () => undefined);
+    }, () => undefined);
+  };
+  start();
 }

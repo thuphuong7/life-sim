@@ -3,23 +3,32 @@ import type { Save } from '../types';
 import { CEC_H, PERMIT, PLAYER } from '../data/plan';
 import { cecDate, frDate, frHours, streak, sumTeer } from '../lib/calc';
 import { daysUntil, fmtMY } from '../lib/dates';
+import { LANG, LANG_TXT, nf, setLang, tx } from '../lib/i18n';
 import { THEME_TXT, applyTheme, loadTheme, nextTheme, type ThemePref } from '../lib/theme';
 import { Icon } from './ui';
 
 const THEME_ICON: Record<ThemePref, string> = { light: 'today', dark: 'moon' };
 
-/** Cycles Tự động → Sáng → Tối. */
+/** Switches Sáng ↔ Tối. */
 function ThemeToggle() {
   const [t, setT] = useState<ThemePref>(loadTheme);
   const change = () => { const n = nextTheme(t); applyTheme(n); setT(n); };
   return (
-    <button type="button" className="themebtn" onClick={change} aria-label={`Giao diện: ${THEME_TXT[t]}. Bấm để đổi sang ${THEME_TXT[nextTheme(t)]}`}>
+    <button type="button" className="themebtn" onClick={change} aria-label={tx(`Giao diện: ${THEME_TXT[t]}. Bấm để đổi sang ${THEME_TXT[nextTheme(t)]}`, `Theme: ${THEME_TXT[t]}. Tap for ${THEME_TXT[nextTheme(t)]}`)}>
       <Icon n={THEME_ICON[t]} />{THEME_TXT[t]}
     </button>
   );
 }
 
-const nf = (n: number) => Math.round(n).toLocaleString('vi-VN');
+/** Vietnamese ↔ English for the whole interface; French content stays French. The page reloads in the other language. */
+function LangToggle() {
+  const other = LANG === 'vi' ? 'en' : 'vi';
+  return (
+    <button type="button" className="themebtn" lang={other} onClick={() => setLang(other)} aria-label={other === 'en' ? 'Switch to English' : 'Chuyển sang tiếng Việt'}>
+      {other === 'en' ? 'EN' : 'VI'}<span className="sr"> · {LANG_TXT[other]}</span>
+    </button>
+  );
+}
 
 export function Avatar({ size = 64 }: { size?: number }) {
   return (
@@ -46,17 +55,17 @@ export function Hud({ s, xp }: { s: Save; xp: number }) {
         <div className="who">
           <Avatar />
           <div>
-            <div className="namerow"><h1>{PLAYER}</h1><ThemeToggle /></div>
+            <div className="namerow"><h1>{PLAYER}</h1><ThemeToggle /><LangToggle /></div>
             <p className="lvl">
-              {nf(xp)} XP từ {proven} việc đã nộp bằng chứng
-              {st > 0 && <span className="streak"><Icon n="flame" />{st} ngày liền học tiếng Pháp</span>}
+              {tx(`${nf(xp)} XP từ ${proven} việc đã nộp bằng chứng`, `${nf(xp)} XP from ${proven} completions with proof`)}
+              {st > 0 && <span className="streak"><Icon n="flame" />{tx(`${st} ngày liền học tiếng Pháp`, `${st}-day French streak`)}</span>}
             </p>
           </div>
         </div>
         <div className="chips">
-          <div className="chip"><b>{Math.max(daysUntil(PERMIT), 0)}</b><span>ngày work permit còn lại</span></div>
-          <div className="chip"><b>{nf(Math.min(sumTeer(s), CEC_H))}</b><span>/ 1.560 giờ CEC, đủ ~{fmtMY(cecDate(s))}</span></div>
-          <div className="chip"><b>{nf(frHours(s))}</b><span>/ {s.set.frNeed} giờ tiếng Pháp, NCLC 7 ~{fmtMY(frDate(s))}</span></div>
+          <div className="chip"><b>{Math.max(daysUntil(PERMIT), 0)}</b><span>{tx('ngày work permit còn lại', 'work permit days left')}</span></div>
+          <a className="chip" href="#money"><b>{nf(Math.min(sumTeer(s), CEC_H))}</b><span>{tx(`/ ${nf(CEC_H)} giờ CEC, đủ ~${fmtMY(cecDate(s))}`, `/ ${nf(CEC_H)} CEC hours, done ~${fmtMY(cecDate(s))}`)}</span></a>
+          <div className="chip"><b>{nf(frHours(s))}</b><span>{tx(`/ ${s.set.frNeed} giờ tiếng Pháp, NCLC 7 ~${fmtMY(frDate(s))}`, `/ ${s.set.frNeed} French hours, NCLC 7 ~${fmtMY(frDate(s))}`)}</span></div>
         </div>
       </div>
     </header>

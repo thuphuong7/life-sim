@@ -1,5 +1,7 @@
 import type { Day, LootItem, QTab, Quest } from '../types';
 import content from './content.json';
+import { EN } from '../lib/i18n';
+import * as E from './en';
 
 // Everything personal lives in src/data. Replace this file and content.json to make the game yours.
 
@@ -16,22 +18,36 @@ export const APP_URL = 'https://claude.ai/artifact/PNGegPGqUGvEE5rYMCobvE';
 export const CASH_GOAL = 800000;
 export const CASH_BY = new Date(2041, 10, 1);
 
-export const QUESTS = content.QUESTS as unknown as Quest[];
-export const LOOT = content.LOOT as unknown as LootItem[];
-export const TREE = content.TREE as unknown as { b: string; n: [string, 'have' | 'grow' | 'next', number][] }[];
-export const SRC = content.SRC as unknown as [string, string][];
+// In the English interface each list takes its English text from en.ts, index by index.
+export const QUESTS = (content.QUESTS as unknown as Quest[]).map((q, i) => {
+  const e = EN ? E.QUESTS_EN[i] : undefined;
+  return e ? { ...q, t: e[0], d: e[1], due: e[2] } : q;
+});
+export const LOOT = (content.LOOT as unknown as LootItem[]).map((it, i) => {
+  const e = EN ? E.LOOT_EN[i] : undefined;
+  return e ? { ...it, n: e[0], c: e[1], f: e[2], fit: e[3], elt: e[4], u: e[5] } : it;
+});
+export const TREE = (content.TREE as unknown as { b: string; n: [string, 'have' | 'grow' | 'next', number][] }[]).map((b, i) => {
+  const e = EN ? E.TREE_EN[i] : undefined;
+  return e ? { b: e[0], n: b.n.map(([n, st, port], k) => [e[1][k] ?? n, st, port] as [string, 'have' | 'grow' | 'next', number]) } : b;
+});
+export const SRC = (content.SRC as unknown as [string, string][]).map(([n, u], i) => [EN ? E.SRC_EN[i] ?? n : n, u] as [string, string]);
 /** [name, detail, earned (1/0), quest id that unlocks it] */
-export const ACH = content.ACH as unknown as [string, string, number, string?][];
+export const ACH = (content.ACH as unknown as [string, string, number, string?][]).map(([n, d, on, q], i) => {
+  const e = EN ? E.ACH_EN[i] : undefined;
+  return (e ? [e[0], e[1], on, q] : [n, d, on, q]) as [string, string, number, string?];
+});
 
-export const TABS: [QTab, string][] = [['main', 'Chính'], ['side', 'Kỹ năng'], ['biz', 'Quầy bánh mì'], ['life', 'Đời sống']];
-/** 28 h/week assumes the extra Friday half shift. */
-export const DEFAULT_SET = { teerPlan: 28, frPlan: 9.5, frNeed: 600, saved: 0, monthly: 0, rate: 0, newPerDay: 30 };
+export const TABS: [QTab, string][] = ([['main', 'Chính'], ['side', 'Kỹ năng'], ['biz', 'Quầy bánh mì'], ['life', 'Đời sống']] as [QTab, string][])
+  .map(([k, n], i) => [k, EN ? E.TABS_EN[i] : n]);
+/** 24 h/week: Tue–Thu, 8 hours a day. */
+export const DEFAULT_SET = { teerPlan: 24, frPlan: 9.5, frNeed: 600, saved: 0, monthly: 0, rate: 0, newPerDay: 30 };
 
 /** CRS estimates from Kế hoạch v1.3 against the 2026 draw cut-offs. */
 export const CRS = {
   min: 350, max: 560,
-  bands: [[391, 435, 'var(--tbg)', 'Đợt rút nhóm tiếng Pháp 2026: 391–435'], [507, 523, 'var(--redbg)', 'Đợt rút CEC 2026: 507–523']] as [number, number, string, string][],
-  dots: [[386, 'var(--lock)', 'Không có tiếng Pháp: ~386'], [448, 'var(--teal)', 'NCLC 7 + IELTS hiện tại: ~448'], [487, 'var(--red)', 'NCLC 7 + CLB 9: ~487']] as [number, string, string][],
+  bands: [[391, 435, 'var(--tbg)', EN ? '2026 French-language draws: 391–435' : 'Đợt rút nhóm tiếng Pháp 2026: 391–435'], [507, 523, 'var(--redbg)', EN ? '2026 CEC draws: 507–523' : 'Đợt rút CEC 2026: 507–523']] as [number, number, string, string][],
+  dots: [[386, 'var(--lock)', EN ? 'Without French: ~386' : 'Không có tiếng Pháp: ~386'], [448, 'var(--teal)', EN ? 'NCLC 7 + current IELTS: ~448' : 'NCLC 7 + IELTS hiện tại: ~448'], [487, 'var(--red)', 'NCLC 7 + CLB 9: ~487']] as [number, string, string][],
 };
 
 const RFI = 'https://francaisfacile.rfi.fr/fr/podcasts/journal-en-fran%C3%A7ais-facile/';
@@ -44,7 +60,7 @@ const INNER = 'https://innerfrench.com/';
 const KWIZIQ = 'https://french.kwiziq.com/';
 
 /** One week: about 9.5 hours of French, spread over seven days. */
-export const WEEK: Day[] = [
+const WEEK_VI: Day[] = [
   { d: 'Thứ 2', tag: 'Cả ngày rảnh', wd: [1], s: [
     { t: '09:00', n: 'Học lái xe (tháng 12), BC Newcomer hoặc WorkBC', k: 'life' },
     { t: '11:00', id: 'mo-gv', n: 'Ngữ pháp: 1 chủ điểm và bài tập, rồi gập sách tự kiểm tra 10 phút', k: 'fr', sk: 'gv', min: 60, u: KWIZIQ, app: 'Kwiziq' },
@@ -75,14 +91,20 @@ export const WEEK: Day[] = [
   ] },
 ];
 
+export const WEEK: Day[] = WEEK_VI.map((d, i) => {
+  const e = EN ? E.WEEK_EN[i] : undefined;
+  const T: Record<string, string> = { 'Giờ nghỉ': 'On a break', 'Tối': 'Evening', 'Sáng': 'Morning' };
+  return e ? { ...d, d: e[0], tag: e[1], s: d.s.map((b, k) => ({ ...b, t: T[b.t] ?? b.t, n: e[2][k] ?? b.n })) } : d;
+});
+
 /** Weekdays before the first JJ Bean shift: the free Monday plan, without the early-night reminder. */
 export const FREE_DAY: Day = {
-  d: 'Ngày rảnh', tag: 'Chưa đi làm, ca JJ Bean bắt đầu thứ 3, 08/12', wd: [],
+  d: EN ? E.FREE_DAY_EN[0] : 'Ngày rảnh', tag: EN ? E.FREE_DAY_EN[1] : 'Chưa đi làm, ca JJ Bean bắt đầu thứ 3, 08/12', wd: [],
   s: WEEK[0].s.filter((b) => b.k !== 'rest'),
 };
 
 /** Route board. `d`: a fixed label, or 'today' / 'cec' / 'fr' for dates the game computes. "|" breaks a title. */
-export const STATIONS: { id: string; t: string; d: string; far?: boolean }[] = [
+const STATIONS_VI: { id: string; t: string; d: string; far?: boolean }[] = [
   { id: 'now', t: 'Hôm nay', d: 'today' },
   { id: 'm1', t: 'Ca đầu JJ Bean', d: '08/12/2026' },
   { id: 'm3', t: 'CELPIP', d: 'trước 05/2027' },
@@ -95,7 +117,12 @@ export const STATIONS: { id: string; t: string; d: string; far?: boolean }[] = [
   { id: 'w35', t: 'Working|holiday ≤ 35', d: 'tới 11/2040', far: true },
 ];
 
-export const GMQ = [
+export const STATIONS = STATIONS_VI.map((x) => {
+  const e = EN ? E.STATIONS_EN[x.id] : undefined;
+  return e ? { ...x, t: e[0], d: e[1] ?? x.d } : x;
+});
+
+const GMQ_VI = [
   'Bài test đầu vào tiếng Pháp cho ra trình độ nào (A1, A2, B1 hay B2)?',
   'JJ Bean đã chốt nửa ca thứ 6 chưa, và ca bắt đầu lúc mấy giờ?',
   'Ca barista cuối tuần là mấy giờ, và bạn có giữ nó khi bắt đầu JJ Bean không?',
@@ -106,7 +133,9 @@ export const GMQ = [
   'Tiền tiết kiệm hiện tại là bao nhiêu, và mỗi tháng bạn dành được bao nhiêu?',
 ];
 
-export const RULES = [
+export const GMQ = EN ? E.GMQ_EN : GMQ_VI;
+
+const RULES_VI = [
   'Học xong một phần thì gập sách, tự kiểm tra 10 phút rồi mới xem lại đáp án.',
   'Chia nhỏ ra nhiều ngày: 3 buổi × 30 phút tốt hơn 1 buổi 90 phút.',
   'Trước khi trả tiền cho khoá nào, tìm bản miễn phí hoặc có tài trợ trước.',
@@ -114,3 +143,4 @@ export const RULES = [
   'Mỗi lỗi sai là một điểm kinh nghiệm: ghi vào sổ lỗi, thứ 6 ôn lại.',
   'Ngủ là chỉ số máu: đêm trước ca 5:00 thì lên giường sớm.',
 ];
+export const RULES = EN ? E.RULES_EN : RULES_VI;

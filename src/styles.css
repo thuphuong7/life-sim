@@ -58,6 +58,9 @@ a{color:var(--teal)}
 .hud .small{color:rgba(255,255,255,.88);margin:4px 0 0}
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1 1 420px;max-width:660px}
 .chip{background:rgba(0,0,0,.16);border-radius:14px;padding:10px 12px}
+a.chip{color:inherit;text-decoration:none}
+a.chip:hover{background:rgba(0,0,0,.26)}
+a.chip:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .chip b{display:block;font:800 clamp(24px,3vw,32px)/1 "Baloo 2",sans-serif}
 .chip span{font-size:13px}
 
@@ -147,6 +150,22 @@ form.log .span3{grid-column:1/-1}
 .pc>.acts:last-child{margin-top:12px}
 .rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .rate.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rate.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pc .exs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pc .exs li+li{border-top:2px solid var(--line);padding-top:12px}
+.pc .exs .acts{margin-top:6px}
+.pc .exs .meta{margin-top:4px}
+.pc .tabs .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dlg{list-style:none;display:grid;gap:12px}
+.dlg li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.dlg .who{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bbg);color:var(--blue);font:800 15px "Baloo 2",sans-serif}
+.dlg li:nth-child(even) .who{background:var(--tbg);color:var(--teal)}
+.dlg .meta{margin-top:2px}
+.dict{display:flex;flex-wrap:wrap;gap:4px 8px;line-height:1.3}
+.dict .w{display:inline-flex;flex-direction:column;align-items:flex-start;border-bottom:3px solid var(--teal);padding-bottom:1px}
+.dict .w small{font-size:12px;color:var(--mute)}
+.dict .w.spell{border-color:var(--grow)}
+.dict .w.miss{border-color:var(--red)}
 .rate .btn{flex-direction:column;gap:0;line-height:1.15;padding:6px 4px}
 .rate .btn small{font:400 13px/1.2 "Be Vietnam Pro",sans-serif}
 .btn .ico{width:18px;height:18px}
@@ -294,3 +313,38 @@ table.mocks{width:100%;border-collapse:collapse;font-size:15px}
 @media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}.hist li{flex-direction:column}.sheet{padding:16px}}
 
 .loading{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--red);color:#fff;font:700 20px "Baloo 2",sans-serif}
+
+/* Money page (#money): pay stubs, CEC weeks, statements read by Claude.
+   Chart series follow the validated reference palette: slot 1 blue (money in, single-series bars), slot 2 orange (money out). */
+:root{--s1:#257de0;--s2:#f47230}
+:root[data-app-theme=dark]{--s1:#338ced;--s2:#e76624}
+.panel.alert{border-color:var(--red);background:var(--redbg)}
+.panel.alert ul{margin:0 0 6px;padding-left:20px}
+tr.over td{background:var(--redbg)}
+td.num.in{color:var(--teal);font-weight:600}
+.small.err{color:var(--red)}
+.chart{margin:0}
+.chart figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.legend{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i+i,.legend i:nth-of-type(2){margin-left:8px}
+i.s1,.bar.s1{background:var(--s1)}
+i.s2,.bar.s2{background:var(--s2)}
+.mbars{display:flex;gap:12px;align-items:stretch;height:200px;border-bottom:1px solid var(--line);padding-top:22px;overflow-x:auto}
+.mcol{flex:1 0 70px;display:grid;grid-template-rows:1fr auto;gap:4px;text-align:center}
+.mcol .small{font-size:12px;line-height:1.2}
+.pair{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%}
+.pair .bar{position:relative;width:min(28px,40%);min-height:2px;border-radius:4px 4px 0 0}
+.pair .bar em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 11px/1.6 "Be Vietnam Pro",sans-serif;font-style:normal;color:var(--ink);white-space:nowrap}
+.pair .bar.s2 em{bottom:auto;top:-30px}
+.hbars{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.hbars li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.hbars .track{height:12px}
+.hbars .bar{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0}
+.flags{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.flags li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+.flags .t{margin:0}
+.advice{margin:0;padding-left:20px;display:grid;gap:8px}
+.advice .badge{margin-left:8px}
+details.panel summary{cursor:pointer;font-weight:600}
+.toast.wide{font:600 15px/1.4 "Be Vietnam Pro",sans-serif;border-radius:14px;max-width:min(92vw,520px);text-align:center;animation:none;pointer-events:auto}

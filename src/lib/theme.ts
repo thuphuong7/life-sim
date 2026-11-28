@@ -1,7 +1,8 @@
+import { tx } from './i18n';
 export type ThemePref = 'light' | 'dark';
 
 const KEY = 'phuong-lifesim-theme';
-export const THEME_TXT: Record<ThemePref, string> = { light: 'Sáng', dark: 'Tối' };
+export const THEME_TXT: Record<ThemePref, string> = { light: tx('Sáng', 'Light'), dark: tx('Tối', 'Dark') };
 export const nextTheme = (t: ThemePref): ThemePref => (t === 'light' ? 'dark' : 'light');
 
 /** Light unless the player picked dark (an old "auto" choice becomes light). A per-device convenience, so it lives in localStorage. */

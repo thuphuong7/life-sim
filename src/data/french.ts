@@ -1,4 +1,6 @@
 import type { Skill, TestId } from '../types';
+import { EN } from '../lib/i18n';
+import * as E from './en';
 
 export const SKILLS: Record<Skill, { n: string; vi: string }> = {
   co: { n: 'CO', vi: 'Nghe' },
@@ -7,6 +9,7 @@ export const SKILLS: Record<Skill, { n: string; vi: string }> = {
   eo: { n: 'EO', vi: 'Nói' },
   gv: { n: 'G/V', vi: 'Ngữ pháp, từ vựng' },
 };
+if (EN) for (const k of Object.keys(SKILLS) as Skill[]) SKILLS[k].vi = E.SKILLS_EN[k];
 
 export const FEI = 'https://www.france-education-international.fr/test/tcf-canada';
 export const FEI_SAMPLES = 'https://www.france-education-international.fr/test/exemples-epreuves-tcf?langue=fr';
@@ -32,7 +35,7 @@ export function nclcOf(k: TestId, score: number | null): number | null {
   for (const [min, lv] of NCLC[k]) if (score >= min) return lv;
   return 0;
 }
-export const fmtNclc = (lv: number | null) => (lv == null ? '–' : lv === 0 ? 'dưới 4' : `NCLC ${lv}`);
+export const fmtNclc = (lv: number | null) => (lv == null ? '–' : lv === 0 ? (EN ? 'below 4' : 'dưới 4') : `NCLC ${lv}`);
 
 export const EE_TASKS = [
   { t: 'Tâche 1', d: 'Viết một tin nhắn để mô tả, kể hoặc giải thích, gửi cho một hay nhiều người (60–120 từ).', tip: 'Ví dụ: mời bạn bè tới tiệc, kể về một ngày làm việc ở lò bánh.' },
@@ -78,6 +81,12 @@ export const GRAMMAR: { id: string; lv: Level; fr: string; vi: string; use: stri
   { id: 'g29', lv: 'B2', fr: 'Nominalisation et mise en relief', vi: 'Danh từ hoá; c’est… qui, ce qui… c’est', use: ['EE3'] },
   { id: 'g30', lv: 'B2', fr: 'Articulateurs du discours', vi: 'd’une part… d’autre part, en revanche, néanmoins, en somme', use: ['EE3', 'EO3'] },
 ];
+if (EN) {
+  for (const t of TESTS) { t.vi = E.TESTS_EN[t.id][0]; t.fmt = E.TESTS_EN[t.id][1]; }
+  EE_TASKS.forEach((t, i) => { [t.t, t.d, t.tip] = E.EE_TASKS_EN[i]; });
+  EO_TASKS.forEach((t, i) => { [t.t, t.d, t.tip] = E.EO_TASKS_EN[i]; });
+  for (const g of GRAMMAR) g.vi = E.GRAMMAR_EN[g.id] ?? g.vi;
+}
 export const learnUrl = (q: string) => `https://www.google.com/search?q=${encodeURIComponent(`${q} exercices FLE`)}`;
 
 export const VOCAB_TARGET = 60;
@@ -121,6 +130,11 @@ export const CHALLENGES: { id: string; sk: Skill; t: string; xp: number }[] = [
   { id: 'c12', sk: 'gv', t: 'Ôn 10 lỗi trong sổ lỗi, viết lại câu đúng', xp: 15 },
   { id: 'c15', sk: 'gv', t: 'Học xong 2 chủ điểm ngữ pháp và làm bài tập', xp: 25 },
 ];
+if (EN) {
+  for (const v of VOCAB) v.vi = E.VOCAB_EN[v.id] ?? v.vi;
+  for (const p of PRON) p[1] = E.PRON_EN[p[0]] ?? p[1];
+  for (const c of CHALLENGES) c.t = E.CHALLENGES_EN[c.id] ?? c.t;
+}
 const ORDER: Skill[] = ['ee', 'eo', 'co', 'ce', 'gv'];
 /** Five challenges a week, one per skill, rotating each Monday. */
 export function weekChallenges(i: number) {
@@ -165,6 +179,14 @@ export const IMMERSION: { cat: string; items: { n: string; d: string; u: string 
   ] },
 ];
 
+if (EN) {
+  let k = 0;
+  for (const c of IMMERSION) {
+    c.cat = E.IMM_CAT_EN[c.cat] ?? c.cat;
+    for (const it of c.items) { it.n = E.IMM_N_EN[it.n] ?? it.n; it.d = E.IMM_D_EN[k++] ?? it.d; }
+  }
+}
+
 export const IMM_SETUP = [
   { id: 'i1', t: 'Đổi ngôn ngữ điện thoại sang tiếng Pháp (Canada)' },
   { id: 'i2', t: 'Theo dõi 5 tài khoản tiếng Pháp trên Instagram hoặc TikTok (Radio-Canada, TV5MONDE…)' },
@@ -174,6 +196,8 @@ export const IMM_SETUP = [
   { id: 'i6', t: 'Cài pop-up “Có việc gấp không?” (hướng dẫn ở mục Thêm)' },
 ];
 
+if (EN) for (const x of IMM_SETUP) x.t = E.IMM_SETUP_EN[x.id] ?? x.t;
+
 export const ROADMAP = [
   { id: 'p0', from: '2026-11-30', to: '2026-12-06', n: 'Giai đoạn 0: đo trình độ', d: 'Làm phần Nghe và Đọc trong đề mẫu chính thức, chọn trình độ bắt đầu ở ô bên cạnh để app tính lại ngày đạt NCLC 7.', goal: 'Biết mình đang ở A2 hay B1' },
   { id: 'p1', from: '2026-12-07', to: '2027-03-28', n: 'Giai đoạn 1: nền B1', d: 'Ôn hết A2, học 12 chủ điểm B1 và 8 chủ đề từ vựng đầu. Viết Tâche 1–2, nói Tâche 1–2.', goal: 'Đề thử đạt NCLC 5–6' },
@@ -182,9 +206,11 @@ export const ROADMAP = [
   { id: 'p4', from: '2027-11-01', to: '2027-12-15', n: 'Thi TCF Canada', d: 'Kết quả có sau khoảng 15 ngày làm việc. Nếu thiếu điểm, thi lại sau ít nhất 20 ngày.', goal: 'Có kết quả trước khi đủ 1.560 giờ (~01/2028)' },
 ];
 
+if (EN) for (const r of ROADMAP) [r.n, r.d, r.goal] = E.ROADMAP_EN[r.id] ?? [r.n, r.d, r.goal];
+
 /** Hours still needed to reach B2 (≈ NCLC 7), from Alliance Française's cumulative guide: A2 160–200, B1 360–400, B2 560–650. */
 export const BASES = [
-  { id: '', n: 'Chưa test', need: 600 },
+  { id: '', n: EN ? 'Not tested' : 'Chưa test', need: 600 },
   { id: 'A1', n: 'A1', need: 520 },
   { id: 'A2', n: 'A2', need: 420 },
   { id: 'B1', n: 'B1', need: 220 },

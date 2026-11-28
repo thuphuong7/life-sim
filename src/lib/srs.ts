@@ -1,3 +1,4 @@
+import { tx } from './i18n';
 /**
  * Spaced repetition for the phrase cards, after Anki's SM-2 scheduler:
  * learning steps 10 min and 1 h, graduating interval 1 day (4 days on "Dễ"),
@@ -9,7 +10,7 @@ import { PHRASES, type Phrase } from '../data/phrases';
 import { isoDate } from './dates';
 
 export type Grade = 0 | 1 | 2 | 3; // Quên, Khó, Nhớ, Dễ
-export const GRADE_TXT = ['Quên', 'Khó', 'Nhớ', 'Dễ'] as const;
+export const GRADE_TXT = [tx('Quên', 'Again'), tx('Khó', 'Hard'), tx('Nhớ', 'Good'), tx('Dễ', 'Easy')] as const;
 
 const MIN = 60_000;
 export const LEARN_STEPS = [10 * MIN, 60 * MIN];
@@ -83,11 +84,12 @@ export function whenTxt(c: PCard, now: number): string {
   const ms = c.due - now;
   if (c.st !== 'review') {
     const m = Math.max(1, Math.round(ms / MIN));
-    return m < 60 ? `${m} phút` : `${Math.round(m / 60)} giờ`;
+    return m < 60 ? tx(`${m} phút`, `${m} min`) : tx(`${Math.round(m / 60)} giờ`, `${Math.round(m / 60)} h`);
   }
-  if (c.ivl < 30) return `${c.ivl} ngày`;
-  if (c.ivl < 365) return `${Math.round(c.ivl / 30)} tháng`;
-  return `${Math.round(c.ivl / 365)} năm`;
+  const unit = (n: number, vi: string, en: string) => tx(`${n} ${vi}`, `${n} ${en}${n === 1 ? '' : 's'}`);
+  if (c.ivl < 30) return unit(c.ivl, 'ngày', 'day');
+  if (c.ivl < 365) return unit(Math.round(c.ivl / 30), 'tháng', 'month');
+  return unit(Math.round(c.ivl / 365), 'năm', 'year');
 }
 
 export type Pick = { p: Phrase; kind: 'new' | 'due' | 'extra'; c?: PCard };

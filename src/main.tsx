@@ -2,6 +2,9 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles.css';
 import { initTheme } from './lib/theme';
+import { LANG } from './lib/i18n';
+
+document.documentElement.lang = LANG;
 
 // Apply the saved light/dark choice before the first paint.
 initTheme();

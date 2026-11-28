@@ -1,3 +1,5 @@
+import { EN } from './i18n';
+
 export const DAY = 864e5;
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -18,7 +20,9 @@ export const daysUntil = (d: Date) => Math.ceil((d.getTime() - Date.now()) / DAY
 export const monthsUntil = (d: Date, from = new Date()) =>
   Math.max(1, (d.getFullYear() - from.getFullYear()) * 12 + d.getMonth() - from.getMonth());
 
-export const WEEKDAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+export const WEEKDAY = EN
+  ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  : ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 
 /** Whole weeks since Monday 30/11/2026; rotates the weekly challenges. */
 export const weekIndex = (d = new Date()) =>

@@ -80,6 +80,37 @@ export interface PhraseState {
   days: Record<string, { n: number; r: number }>;
 }
 
+/** Hours worked in one week (Monday ISO date) according to a pay stub. */
+export interface PayWeek { wk: string; h: number }
+/**
+ * One pay stub, entered by Claude from the stub Phương sends each pay period.
+ * h is hours actually worked; paid hours not worked (stat holiday, vacation) are kept apart in `off` and not counted for CEC.
+ */
+export interface PayStub {
+  id: string;
+  /** pay date, ISO */
+  pay: string;
+  /** pay period, ISO dates */
+  from: string;
+  to: string;
+  emp: string;
+  h: number;
+  off: number;
+  /** hours worked per week; `split` says whether the stub showed them or they were spread over the schedule */
+  wks: PayWeek[];
+  split: 'stub' | 'plan';
+  gross: number;
+  net: number;
+  /** https link to the stub in the Drive folder */
+  file: string;
+  note: string;
+}
+/** One bank transaction read from a statement. amt < 0 is money out. */
+export interface Tx { d: string; desc: string; amt: number; cat: string; flag?: 'suspicious' | 'avoidable' | 'check'; why?: string }
+export interface Advice { t: string; d: string; save: number }
+/** One statement analysed by Claude in the app. */
+export interface Stmt { id: string; label: string; at: string; from: string; to: string; tx: Tx[]; advice: Advice[]; summary: string }
+
 /** The whole saved game: one JSON document, schema v3. */
 export interface Save {
   v: 3;
@@ -91,6 +122,11 @@ export interface Save {
   ci: Record<string, number>;
   /** phrase cards shown when the phone is unlocked */
   pc: PhraseState;
+  /** pay stubs as Claude last sent them (link or claude.ai database), and when */
+  pay: PayStub[];
+  payAt: string;
+  /** bank statements analysed in the app */
+  stmts: Stmt[];
   /** confirmed completions, newest first */
   hist: Entry[];
   updated: string;
